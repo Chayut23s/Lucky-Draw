@@ -1,1 +1,1 @@
-(self.Claw = self.Claw || {}).VERSION = '1.1.0';
+(self.Claw = self.Claw || {}).VERSION = '1.2.0';

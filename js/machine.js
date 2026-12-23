@@ -2,6 +2,20 @@
 (function (Claw) {
   'use strict';
   const $ = id => document.getElementById(id);
+
+  /* ===== ปรับความเร็วตรงนี้ที่เดียว (มิลลิวินาที, 1000 = 1 วินาที) ===== */
+  const PACE = 1; // ตัวคูณรวมทุกจังหวะ: 0.8 = เร็วขึ้น 20%, 1.2 = ช้าลง 20%
+  const T = {
+    sweep: 450, hop: 350,                                                   // วิ่งไปมาก่อนเลือก
+    teaseGo: 300, teaseAim: 100, teaseDown: 320, teaseHold: 250, teaseUp: 220, // หลอก: ไปหา เล็ง หย่อน ค้าง ดึงกลับ
+    aim: 450, aimHold: 200, down: 480, grip: 260,                           // ไปหาตัวจริง เล็ง ลง หนีบ
+    lift: 500, carry: 550, settle: 60, open: 80, drop: 300, fall: 260       // ยก พาไปช่อง หยุด ปล่อย ร่วง, ตัวข้างบนหล่นแทนที่
+  };
+
+  // โอกาสหลอกในแต่ละรอบ: คีบได้เลย 40%, หลอก 1 ครั้ง 40%, หลอก 2 ครั้ง 20% (ไม่มีผลกับว่าใครได้ ผู้โชคดีถูกสุ่มไว้ก่อนแล้ว)
+  const TEASE = [.4, .4, .2];
+  const teaseTimes = () => { let r = Math.random(), n = 0; while (n < TEASE.length - 1 && r >= TEASE[n]) r -= TEASE[n++]; return n; };
+
   let dolls = [], G = {}, skipping = false;
   const claw = { x: 0, y: 0 };
   const sound = { motor() {}, play() {} };
@@ -10,7 +24,7 @@
   const run = (ms, f) => new Promise(done => {
     if (skipping) { f(1); return done(); }
     const t0 = performance.now(), step = now => {
-      const t = skipping ? 1 : Math.min(1, Math.max(0, (now - t0) / ms));
+      const t = skipping ? 1 : Math.min(1, Math.max(0, (now - t0) / (ms * PACE)));
       f(t); t < 1 ? requestAnimationFrame(step) : done();
     };
     requestAnimationFrame(step);
@@ -52,35 +66,36 @@
   };
   const jaws = async (open, ms) => { $('claw').classList.toggle('open', open); sound.play('clank'); await wait(ms); };
 
-  // speed 1 = เต็มจังหวะพร้อมหลอก, น้อยกว่า 1 = เร็วขึ้นและไม่หลอก
+  // speed 1 = เต็มจังหวะ อาจมีหลอก, น้อยกว่า 1 = เร็วขึ้นและไม่หลอก
   const grab = async (id, speed) => {
     const i = dolls.findIndex(d => d.id === id); if (i < 0) return;
     skipping = false;
     const d = dolls[i], W = $('win').clientWidth, k = speed, mid = e => e.x + G.w / 2, down = e => e.y - G.k * .4;
     const somewhere = () => G.ch + G.w / 2 + Math.random() * Math.max(0, W - G.ch - G.w);
     try {
-      await go(somewhere(), G.home, 800 * k);
+      await go(somewhere(), G.home, T.sweep * k);
       if (k >= 1) {
-        await go(W - G.w * .7, G.home, 700); await go(somewhere(), G.home, 600);
-        const others = dolls.filter(e => e !== d);
-        if (others.length) {
-          const e = others[Math.floor(Math.random() * others.length)];
-          await go(mid(e), G.home, 600); await wait(250);
-          await go(mid(e), G.home + (down(e) - G.home) * .6, 700); sound.play('tease'); await wait(450);
-          await go(claw.x, G.home, 450);
+        await go(somewhere(), G.home, T.hop);
+        let last = null;
+        for (let n = teaseTimes(); n > 0; n--) {
+          const others = dolls.filter(e => e !== d && e !== last); if (!others.length) break;
+          const e = last = others[Math.floor(Math.random() * others.length)];
+          await go(mid(e), G.home, T.teaseGo); await wait(T.teaseAim);
+          await go(mid(e), G.home + (down(e) - G.home) * .6, T.teaseDown); sound.play('tease'); await wait(T.teaseHold);
+          await go(claw.x, G.home, T.teaseUp);
         }
       }
-      await go(mid(d), G.home, 800 * k); await wait(400 * k);
-      await go(mid(d), down(d), 950 * k); d.el.style.zIndex = 800;
-      await jaws(false, 380 * k); sound.play('grab');
-      await go(claw.x, G.home, 1000 * k, d);
+      await go(mid(d), G.home, T.aim * k); await wait(T.aimHold * k);
+      await go(mid(d), down(d), T.down * k); d.el.style.zIndex = 800;
+      await jaws(false, T.grip * k); sound.play('grab');
+      await go(claw.x, G.home, T.lift * k, d);
       const up = dolls.filter(e => e !== d && e.c === d.c && e.r > d.r), from = up.map(e => e.y);
       up.forEach(e => { e.r--; e.el.style.zIndex = 10 + e.r; });
-      const fall = up.length ? run(420 * k, t => up.forEach((e, j) => { const [x, y] = spot(e); put(e, x, from[j] + (y - from[j]) * t * t, e.a0); })).then(() => sound.play('thud')) : null;
-      await go(G.x0, G.home, 1100 * k, d); await fall; await wait(150 * k);
-      await jaws(true, 120 * k); sound.play('drop');
+      const fall = up.length ? run(T.fall * k, t => up.forEach((e, j) => { const [x, y] = spot(e); put(e, x, from[j] + (y - from[j]) * t * t, e.a0); })).then(() => sound.play('thud')) : null;
+      await go(G.x0, G.home, T.carry * k, d); await fall; await wait(T.settle * k);
+      await jaws(true, T.open * k); sound.play('drop');
       const y0 = d.y, H = $('win').clientHeight;
-      await run(520 * k, t => put(d, d.x, y0 + (H + 20 - y0) * t * t, d.a0)); sound.play('thud');
+      await run(T.drop * k, t => put(d, d.x, y0 + (H + 20 - y0) * t * t, d.a0)); sound.play('thud');
     } finally { sound.motor(false); d.el.remove(); dolls = dolls.filter(e => e !== d); skipping = false; }
   };
 

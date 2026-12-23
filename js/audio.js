@@ -9,7 +9,9 @@
   const TUNE = `E5 - G5 - C6 - G5 E5|A5 - C6 - A5 - E5 -|F5 - A5 - C6 - A5 F5|G5 - B5 - D6 - - -|E6 - D6 C6 - G5 - E5|A5 - C6 E6 - C6 - -|D6 C6 A5 F5 G5 A5 B5 D6|C6 - - G5 C6 - - -|A5 - F5 A5 C6 - - -|B5 - G5 B5 D6 - - -|G5 - B5 - E6 - D6 B5|C6 - A5 - E5 - - -|F5 - A5 - D6 - C6 A5|B5 - D6 - G6 - F6 D6|E6 - C6 - G5 - E5 -|D5 E5 F5 G5 A5 B5 D6 -`.split('|').map(b => b.split(' '));
   const CHORDS = 'C Am F G C Am F C F G Em Am Dm G C G'.split(' ');
   const TRIAD = { C: ['C3', 'E4', 'G4', 'C5'], Am: ['A2', 'E4', 'A4', 'C5'], F: ['F2', 'F4', 'A4', 'C5'], G: ['G2', 'D4', 'G4', 'B4'], Em: ['E2', 'E4', 'G4', 'B4'], Dm: ['D3', 'F4', 'A4', 'D5'] };
-  const TENSE = ['A4', 'C5', 'E5', 'C5', 'G#4', 'B4', 'E5', 'B4'];
+  // เพลงตอนคีบ: มาริมบาย่องเบาๆ 4 ห้อง ห้องสุดท้ายไล่ขึ้นให้ลุ้น
+  const SNEAK = `A4 - C5 E5 - C5 A4 -|F4 - A4 C5 - A4 F4 -|G4 - C5 E5 - C5 G4 -|G4 - B4 D5 E5 F5 G5 -`.split('|').map(b => b.split(' '));
+  const SNEAK_BASS = ['A2', 'F2', 'C3', 'G2'];
   const BPM = 126, STEP = 60 / BPM / 2;
 
   // engine แยกจากการเปิดปิด เพื่อให้เทสต์เรนเดอร์ผ่าน OfflineAudioContext ได้
@@ -37,11 +39,14 @@
     };
     const bell = (t, m, gain) => { tone(music, t, hz(m), .5, { type: 'triangle', gain }); tone(music, t, hz(m) * 3, .18, { gain: gain * .25 }); };
 
+    // เสียงไม้นุ่มๆ: คลื่นไซน์ล้วน ไม่มีคลื่นเหลี่ยมหรือฟันเลื่อยที่บาดหู
+    const wood = (bus, t, m, gain, dur = .4) => { tone(bus, t, hz(m), dur, { gain, attack: .008 }); tone(bus, t, hz(m + 24), .07, { gain: gain * .1, attack: .004 }); };
+
     const step = (i, t, mode) => {
       if (mode === 'tense') {
-        const k = i % 8; tone(music, t, hz(midi(TENSE[k])), .16, { type: 'square', gain: .05, cut: 1800 });
-        if (k % 2 === 0) tone(music, t, hz(midi(k < 4 ? 'A2' : 'E2')), .2, { type: 'triangle', gain: .3 });
-        noise(music, t, .04, { gain: k % 4 === 2 ? .1 : .04 });
+        const bar = Math.floor(i / 8) % SNEAK.length, k = i % 8, n = SNEAK[bar][k];
+        if (n !== '-') wood(music, t, midi(n), .24);
+        if (k === 0 || k === 4) tone(music, t, hz(midi(SNEAK_BASS[bar]) + (k ? 7 : 0)), .32, { type: 'triangle', gain: .2, attack: .015, cut: 500 });
         return;
       }
       const bar = Math.floor(i / 8) % TUNE.length, k = i % 8, n = TUNE[bar][k], tri = TRIAD[CHORDS[bar]];
@@ -52,12 +57,12 @@
     };
 
     const FX = {
-      press: t => { tone(sfx, t, 660, .09, { type: 'square', gain: .12, cut: 3000 }); tone(sfx, t + .08, 990, .16, { type: 'square', gain: .12, cut: 3000 }); },
-      clank: t => { noise(sfx, t, .07, { gain: .6, type: 'bandpass', f: 3200, q: 2 }); tone(sfx, t, 1240, .09, { type: 'square', gain: .09 }); tone(sfx, t, 1870, .06, { type: 'square', gain: .04 }); },
-      tease: t => { tone(sfx, t, 520, .16, { type: 'triangle', gain: .25, to: 440 }); tone(sfx, t + .18, 415, .28, { type: 'triangle', gain: .25, to: 300 }); },
-      grab: t => tone(sfx, t, 420, .18, { type: 'triangle', gain: .3, to: 1100 }),
-      drop: t => tone(sfx, t, 1300, .5, { type: 'triangle', gain: .22, to: 180 }),
-      thud: t => { tone(sfx, t, 150, .16, { gain: .5, to: 50 }); noise(sfx, t, .06, { gain: .12, type: 'lowpass', f: 900 }); },
+      press: t => { wood(sfx, t, 72, .22, .2); wood(sfx, t + .09, 79, .22, .3); },
+      clank: t => { tone(sfx, t, 440, .1, { gain: .3, attack: .006, to: 330 }); tone(sfx, t, 880, .05, { gain: .05, attack: .006 }); },
+      tease: t => { tone(sfx, t, 392, .22, { gain: .22, attack: .03, to: 349 }); tone(sfx, t + .2, 330, .32, { gain: .22, attack: .03, to: 262 }); },
+      grab: t => { wood(sfx, t, 76, .24, .22); wood(sfx, t + .08, 84, .22, .35); },
+      drop: t => [84, 79, 76, 72].forEach((m, i) => wood(sfx, t + i * .07, m, .2, .25)),
+      thud: t => tone(sfx, t, 130, .2, { gain: .4, attack: .01, to: 65 }),
       fanfare: t => {
         [['G4', 0], ['C5', .12], ['E5', .24], ['G5', .36], ['E5', .54], ['G5', .66]].forEach(([n, d]) => tone(sfx, t + d, hz(midi(n)), .2, { type: 'sawtooth', gain: .16, cut: 2600, attack: .01 }));
         for (const n of ['C4', 'C5', 'E5', 'G5', 'C6']) tone(sfx, t + .84, hz(midi(n)), 1.3, { type: 'sawtooth', gain: .1, cut: 3000, attack: .02 });
@@ -77,7 +82,7 @@
   const tick = () => {
     if (!E || E.ctx.state !== 'running') return;
     const now = E.ctx.currentTime; if (next < now) next = now + .05; // กลับมาหลังพักหน้าจอ ไม่ไล่เล่นโน้ตที่ค้าง
-    while (next < now + .3) { if (prefs.music && !prefs.muted) E.step(i, next, mode); i++; next += mode === 'tense' ? STEP * .8 : STEP; }
+    while (next < now + .3) { if (prefs.music && !prefs.muted) E.step(i, next, mode); i++; next += mode === 'tense' ? STEP * .85 : STEP; }
   };
   const unlock = () => { // เบราว์เซอร์ให้เริ่มเสียงได้หลังผู้ใช้แตะจอเท่านั้น
     const AC = self.AudioContext || self.webkitAudioContext; if (!AC || document.hidden) return;
@@ -98,11 +103,12 @@
     motor(on) {
       if (!E || E.ctx.state !== 'running') { hum = null; return; }
       const t = E.ctx.currentTime;
-      if (hum) { hum.g.gain.setTargetAtTime(0, t, .03); hum.o.stop(t + .2); hum.p.stop(t + .2); hum = null; }
+      if (hum) { hum.g.gain.setTargetAtTime(0, t, .08); hum.o.stop(t + .6); hum.p.stop(t + .6); hum = null; }
       if (!on || !prefs.sfx || prefs.muted) return;
       const o = E.ctx.createOscillator(), p = E.ctx.createOscillator(), f = E.ctx.createBiquadFilter(), g = E.ctx.createGain();
-      o.type = 'sawtooth'; o.frequency.value = 92; p.type = 'square'; p.frequency.value = 139; f.type = 'lowpass'; f.frequency.value = 620;
-      g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(.03, t, .04); o.connect(f); p.connect(f); f.connect(g).connect(E.sfx); o.start(t); p.start(t); hum = { o, p, g };
+      // เสียงเลื่อนเบาๆ แทนเสียงมอเตอร์ ปรับความดังที่ .012 ใส่ 0 = เงียบ
+      o.type = p.type = 'sine'; o.frequency.setValueAtTime(196, t); o.frequency.linearRampToValueAtTime(220, t + .5); p.frequency.value = 294; f.type = 'lowpass'; f.frequency.value = 400;
+      g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(.012, t, .1); o.connect(f); p.connect(f); f.connect(g).connect(E.sfx); o.start(t); p.start(t); hum = { o, p, g };
     },
     hidden(h) { if (E) (h ? E.ctx.suspend() : E.ctx.resume()).catch(() => {}); },
     get running() { return !!E && E.ctx.state === 'running'; }

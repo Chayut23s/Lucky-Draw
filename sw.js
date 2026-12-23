@@ -1,6 +1,6 @@
 /* เก็บทุกไฟล์ไว้ในเครื่อง แล้วตอบจากในเครื่องก่อนเสมอ
    แก้ไฟล์ใดก็ตามต้องเปลี่ยนเวอร์ชันด้วย: npm run release -- 1.0.1 */
-const VERSION = '1.1.0', PREFIX = 'lucky-claw-', CACHE = PREFIX + VERSION;
+const VERSION = '1.2.0', PREFIX = 'lucky-claw-', CACHE = PREFIX + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/version.js', 'js/core.js', 'js/store.js', 'js/plush.js', 'js/fireworks.js', 'js/audio.js', 'js/machine.js', 'js/admin.js', 'js/app.js',
   'fonts/mitr-thai-400-normal.woff2', 'fonts/mitr-latin-400-normal.woff2', 'fonts/mitr-thai-500-normal.woff2', 'fonts/mitr-latin-500-normal.woff2', 'fonts/mitr-thai-600-normal.woff2', 'fonts/mitr-latin-600-normal.woff2',

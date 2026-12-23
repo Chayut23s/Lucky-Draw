@@ -55,7 +55,7 @@
     return reg?.active ? 'พร้อมใช้ออฟไลน์' : 'กำลังเตรียมใช้ออฟไลน์ อย่าเพิ่งปิดเน็ต';
   };
   const admin = Claw.createAdmin({ store, act, onPrefs: prefs, offlineStatus });
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:' && location.port !== '5500') {
     let updating = false;
     const offer = () => { $('update').hidden = !reg.waiting; admin.status(); };
     navigator.serviceWorker.register('sw.js').then(r => {
