@@ -1,0 +1,16 @@
+{
+  "name": "lucky-claw",
+  "version": "1.1.0",
+  "private": true,
+  "description": "ตู้คีบผู้โชคดี — เว็บจับฉลากสำหรับ iPad ใช้แบบออฟไลน์ได้",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "release": "node tools/release.js",
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test --project=chromium",
+    "test:ipad": "playwright test --project=ipad"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
+}

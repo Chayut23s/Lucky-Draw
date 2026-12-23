@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตู้คีบผู้โชคดี</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#dff2fc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ตู้คีบ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<main>
+<div id="top"><div id="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h1>ตู้คีบผู้โชคดี</h1></div>
+<div id="cab">
+<div id="win"><div id="rail"></div><div id="dolls"></div><p id="empty" hidden>ยังไม่มีชื่อในตู้</p><div id="chute"></div><div id="car"></div>
+<div id="claw" class="open" aria-hidden="true"><svg viewBox="0 0 120 108">
+<path d="M52 34L56 84H64L68 34Z" fill="#8b98a1"/><path d="M56 82L60 98L64 82Z" fill="#6d7a83"/>
+<g class="l"><path d="M54 32C22 34 6 52 8 72C9 86 20 96 34 100L37 92C26 87 19 80 19 70C19 56 34 46 58 44Z" fill="#aeb9c1"/><path d="M54 32C22 34 6 52 8 72C9 78 12 84 16 88C8 62 26 42 56 38Z" fill="#dfe6ea"/></g>
+<g class="r"><path d="M66 32C98 34 114 52 112 72C111 86 100 96 86 100L83 92C94 87 101 80 101 70C101 56 86 46 62 44Z" fill="#8b98a1"/><path d="M66 32C98 34 114 52 112 72C111 78 108 84 104 88C112 62 94 42 64 38Z" fill="#c3cdd3"/></g>
+<path d="M34 34Q34 6 60 6Q86 6 86 34Q60 46 34 34Z" fill="#e0344a"/><path d="M64 6Q86 8 86 34Q76 39 66 40Q76 22 64 6Z" fill="#a81c31"/><path d="M43 27Q44 15 54 12" fill="none" stroke="#ff9aa6" stroke-width="4" stroke-linecap="round"/><rect x="52" y="0" width="16" height="10" rx="3" fill="#6d7a83"/></svg></div>
+<div id="shine"></div></div>
+<div id="pad"><div id="door" aria-hidden="true">รับรางวัล</div><p id="left" aria-live="polite"></p><button id="mute" aria-pressed="false" aria-label="ปิดเสียง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="w" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="x" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button><button id="go">คีบเลย</button></div>
+</div>
+</main>
+<dialog id="show" aria-label="ผู้โชคดีในรอบนี้"><canvas id="sky" aria-hidden="true"></canvas>
+<p id="cap">ผู้โชคดีในรอบนี้</p><div id="big" role="img"></div>
+<div id="acts" class="row"><button id="next">คีบคนต่อไป</button><button id="close">ปิด</button></div></dialog>
+
+<dialog id="pin" aria-labelledby="pin-title">
+<form id="pin-form"><h2 id="pin-title"></h2><p id="pin-note" class="note"></p>
+<input type="text" id="pin-input" class="pincode" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN">
+<p id="pin-error" role="alert" class="note"></p>
+<div class="row"><button type="submit" class="hot">ตกลง</button><button type="button" id="pin-cancel">ยกเลิก</button></div></form>
+<div id="pin-code" hidden><h2>จดรหัสกู้คืนนี้ไว้</h2><p class="note">ถ้าลืม PIN ใส่รหัสนี้แทนได้ รหัสจะไม่แสดงอีก</p><p id="code"></p><button id="pin-saved" class="hot">จดแล้ว เข้าหน้าคนคุมงาน</button></div>
+</dialog>
+
+<dialog id="admin" aria-labelledby="admin-title">
+<div class="head"><h2 id="admin-title">คนคุมงาน</h2><button id="admin-close">ปิด</button></div>
+<div class="tabs" role="tablist">
+<button role="tab" data-tab="result" aria-selected="true">ผลการจับ</button><button role="tab" data-tab="names" aria-selected="false">รายชื่อ</button><button role="tab" data-tab="backup" aria-selected="false">สำรอง</button><button role="tab" data-tab="settings" aria-selected="false">ตั้งค่า</button><button role="tab" data-tab="history" aria-selected="false">ประวัติ</button></div>
+
+<section class="pane" id="tab-result">
+<div class="row"><button id="undo" class="warn">ย้อนครั้งล่าสุด</button><span id="undo-text" class="note"></span></div>
+<h3>ผู้โชคดี <span id="won-count"></span></h3><ol id="won" class="list"></ol>
+<div class="row"><button id="copy-won">คัดลอกรายชื่อผู้โชคดี</button></div>
+<h3>ไม่อยู่ / สละสิทธิ์</h3><ul id="waived" class="list"></ul>
+<h3>บันทึกผลเอง</h3><p class="note">ใช้เมื่อจับด้วยกระดาษหรือวิธีอื่น ผลจะมีป้าย "บันทึกเอง" กำกับ</p>
+<div class="row"><select id="manual-pick" aria-label="เลือกชื่อ"></select><button id="manual-add">บันทึกผล</button></div>
+</section>
+
+<section class="pane" id="tab-names" hidden>
+<div class="row"><button id="pick" class="hot">เลือกไฟล์ .txt</button><span class="note">บรรทัดละ 1 ชื่อ เลือกแล้วเข้าตู้เลย</span></div><input type="file" id="file" accept=".txt,text/plain" hidden>
+<label for="names">หรือวาง / พิมพ์ชื่อเอง บรรทัดละ 1 คน</label><textarea id="names" rows="4"></textarea>
+<button id="add">เพิ่มชื่อลงตู้</button>
+<div id="dup" hidden><p id="dup-text"></p><div class="row"><button id="dup-skip" class="hot">ข้ามชื่อซ้ำ</button><button id="dup-all">เพิ่มทั้งหมด</button></div></div>
+<h3>อยู่ในตู้ <span id="pool-count"></span></h3><ul id="pool" class="list"></ul>
+<div class="row"><button id="reset" class="warn">เริ่มใหม่ ทุกคนกลับเข้าตู้</button><button id="clear" class="warn">ลบรายชื่อทั้งหมด</button></div>
+</section>
+
+<section class="pane" id="tab-backup" hidden>
+<h3>สำรอง</h3><p class="note">คัดลอกข้อความนี้ไปเก็บใน LINE หรือ Notes มีทั้งรายชื่อและผลที่จับไปแล้ว</p>
+<textarea id="backup" rows="4" readonly aria-label="ข้อมูลสำรอง"></textarea><button id="copy-backup" class="hot">คัดลอกข้อมูลสำรอง</button>
+<h3>กู้คืน</h3><p class="note">วางข้อความสำรอง ข้อมูลในเครื่องนี้จะถูกแทนที่ แต่กดย้อนได้</p>
+<textarea id="restore-text" rows="4" aria-label="วางข้อมูลสำรอง"></textarea><button id="restore" class="warn">กู้คืน</button>
+</section>
+
+<section class="pane" id="tab-settings" hidden>
+<label class="set"><span>เพลง</span><input type="range" id="music-vol" min="0" max="1" step="0.05" aria-label="ความดังเพลง"><input type="checkbox" id="music"></label>
+<label class="set"><span>เสียงเอฟเฟกต์</span><input type="range" id="sfx-vol" min="0" max="1" step="0.05" aria-label="ความดังเอฟเฟกต์"><input type="checkbox" id="sfx"></label>
+<div class="row"><button id="sound-test">ลองเสียง</button></div>
+<label for="speed">จังหวะการคีบ</label><select id="speed"><option value="normal">เต็ม ประมาณ 11 วินาที มีจังหวะหลอก</option><option value="fast">เร็ว ประมาณ 3 วินาที</option><option value="skip">ข้ามแอนิเมชัน ขึ้นชื่อทันที</option></select>
+<p class="note">ระหว่างที่กำลังคีบ แตะค้างที่ป้ายชื่อตู้ 3 วินาที เพื่อข้ามไปที่ผลได้</p>
+<div class="row"><button id="pin-change">เปลี่ยน PIN</button></div>
+<h3>ระบบ</h3><p id="sys" class="note"></p><div class="row"><button id="update" class="hot" hidden>อัปเดตเป็นเวอร์ชันใหม่</button></div>
+</section>
+
+<section class="pane" id="tab-history" hidden><ol id="log" class="list"></ol></section>
+<div id="toast" role="status" hidden></div>
+</dialog>
+<script src="js/version.js"></script>
+<script src="js/core.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plush.js"></script>
+<script src="js/fireworks.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/machine.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body></html>

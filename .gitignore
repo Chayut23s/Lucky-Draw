@@ -1,0 +1,10 @@
+node_modules/
+test-results/
+playwright-report/
+.DS_Store
+# รายชื่อจริงและข้อมูลสำรองห้ามขึ้น GitHub
+*.xlsx
+*.csv
+รายชื่อ*
+names*.txt
+backup*
